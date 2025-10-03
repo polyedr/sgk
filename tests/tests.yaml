@@ -1,0 +1,28 @@
+# Декларативные сценарии: позитивные и негативные
+- name: "Время Новосибирска — расхождение не более 5 сек"
+  type: http_time
+  params:
+    url: "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk"
+    threshold_seconds: 5
+
+- name: "Негатив: слишком строгий порог времени (0 сек)"
+  type: http_time
+  params:
+    url: "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk"
+    threshold_seconds: 0
+
+- name: "CPU: средняя загрузка не более 100% (позитив)"
+  type: cpu_load
+  params:
+    threshold_percent: 100
+    duration_seconds: 5
+    interval_seconds: 0.5
+    mode: avg
+
+- name: "Негатив: max загрузка не более 1%"
+  type: cpu_load
+  params:
+    threshold_percent: 1
+    duration_seconds: 5
+    interval_seconds: 0.5
+    mode: max
