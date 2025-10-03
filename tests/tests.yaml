@@ -1,5 +1,6 @@
 - name: "Aimylogic time: Новосибирск, ≤ 5 сек"
   type: http_time
+  expect: pass
   params:
     url: "https://tools.aimylogic.com/api/now?tz=Asia/Novosibirsk&format=dd/MM/yyyy"
     json_path: "timestamp"
@@ -7,12 +8,14 @@
 
 - name: "Негатив: слишком строгий порог времени (0 сек)"
   type: http_time
+  expect: fail
   params:
-    url: "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk"
+    url: "https://tools.aimylogic.com/api/now?tz=Asia/Novosibirsk&format=dd/MM/yyyy"
     threshold_seconds: 0
 
 - name: "CPU: средняя загрузка не более 100% (позитив)"
   type: cpu_load
+  expect: pass
   params:
     threshold_percent: 100
     duration_seconds: 5
@@ -21,6 +24,7 @@
 
 - name: "Негатив: max загрузка не более 1%"
   type: cpu_load
+  expect: fail
   params:
     threshold_percent: 1
     duration_seconds: 5

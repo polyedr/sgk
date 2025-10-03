@@ -107,9 +107,19 @@ def main():
         params["name"] = name
 
         tr = adapter.safe_run(**params)
+
+        expected = (test.get("expect") or "pass").lower()  # "pass" по умолчанию
+        logical_pass = (tr.passed and expected == "pass") or (
+            (not tr.passed) and expected == "fail"
+        )
+
+        # инфо в details
+        tr.details["expected"] = expected
+        tr.details["logical_pass"] = logical_pass
+
         all_results.append(tr)
 
-        if tr.passed:
+        if logical_pass:
             logging.info("✅ PASSED: %s", name)
             passed_count += 1
         else:
