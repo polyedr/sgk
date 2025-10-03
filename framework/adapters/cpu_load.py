@@ -1,12 +1,17 @@
 from __future__ import annotations
-from typing import Tuple, Dict, Any, List
+
 import time
+from typing import Any, Dict, List, Tuple
+
 import psutil
+
 from .base import BaseAdapter, register_adapter
+
 
 @register_adapter("cpu_load")
 class CpuLoadAdapter(BaseAdapter):
     """Измеряет загрузку CPU и проверяет, что не превышен порог."""
+
     adapter_name = "cpu_load"
 
     def run(self, **params) -> Tuple[bool, dict]:

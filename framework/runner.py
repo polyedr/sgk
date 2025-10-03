@@ -1,25 +1,37 @@
 from __future__ import annotations
+
 import argparse
+import importlib
 import json
 import logging
+import pkgutil
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
 import yaml
 
-from .adapters.base import get_adapter, TestResult
+from . import adapters as _adapters_pkg
+from .adapters.base import TestResult, get_adapter
+
+for _m in pkgutil.iter_modules(_adapters_pkg.__path__, _adapters_pkg.__name__ + "."):
+    importlib.import_module(_m.name)
 
 
 def setup_logger(log_file: Path | None):
     fmt = "%(asctime)s | %(levelname)s | %(message)s"
     if log_file:
-        logging.basicConfig(level=logging.INFO, format=fmt, handlers=[
-            logging.FileHandler(log_file, encoding="utf-8"),
-            logging.StreamHandler()
-        ])
+        logging.basicConfig(
+            level=logging.INFO,
+            format=fmt,
+            handlers=[
+                logging.FileHandler(log_file, encoding="utf-8"),
+                logging.StreamHandler(),
+            ],
+        )
     else:
         logging.basicConfig(level=logging.INFO, format=fmt)
+
 
 def load_tests(path: Path) -> List[Dict[str, Any]]:
     with open(path, "r", encoding="utf-8") as f:
@@ -28,17 +40,33 @@ def load_tests(path: Path) -> List[Dict[str, Any]]:
         raise ValueError("YAML must contain a list of test cases.")
     return data
 
+
 def main():
     parser = argparse.ArgumentParser(description="Mini QA test framework runner")
     parser.add_argument("--tests", required=True, help="Path to YAML with tests")
-    parser.add_argument("--result-json", default=None, help="Path to write JSON results (optional)")
-    parser.add_argument("--log-file", default=None, help="Path to write log file (optional)")
-    parser.add_argument("--fail-fast", action="store_true", help="Stop on first failure")
+    parser.add_argument(
+        "--result-json", default=None, help="Path to write JSON results (optional)"
+    )
+    parser.add_argument(
+        "--log-file", default=None, help="Path to write log file (optional)"
+    )
+    parser.add_argument(
+        "--fail-fast", action="store_true", help="Stop on first failure"
+    )
     args = parser.parse_args()
 
     tests_path = Path(args.tests)
-    result_json_path = Path(args.result_json) if args.result_json else Path("results") / f"test_run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    log_file_path = Path(args.log_file) if args.log_file else Path("logs") / f"test_run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+    result_json_path = (
+        Path(args.result_json)
+        if args.result_json
+        else Path("results")
+        / f"test_run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    log_file_path = (
+        Path(args.log_file)
+        if args.log_file
+        else Path("logs") / f"test_run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+    )
 
     # Ensure dirs
     result_json_path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +92,9 @@ def main():
             adapter = get_adapter(ttype)
         except Exception as e:
             logging.exception("Adapter error for test '%s'", name)
-            tr = TestResult(name=name, type=str(ttype), passed=False, details={"error": str(e)})
+            tr = TestResult(
+                name=name, type=str(ttype), passed=False, details={"error": str(e)}
+            )
             all_results.append(tr)
             failed_count += 1
             if args.fail_fast:
@@ -101,8 +131,14 @@ def main():
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
     logging.info("--- SUMMARY ---")
-    logging.info("Total: %s | Passed: %s | Failed: %s", summary["total"], summary["passed"], summary["failed"])
+    logging.info(
+        "Total: %s | Passed: %s | Failed: %s",
+        summary["total"],
+        summary["passed"],
+        summary["failed"],
+    )
     logging.info("Results JSON: %s", result_json_path)
+
 
 if __name__ == "__main__":
     main()

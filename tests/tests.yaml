@@ -1,8 +1,8 @@
-# Декларативные сценарии: позитивные и негативные
-- name: "Время Новосибирска — расхождение не более 5 сек"
+- name: "Aimylogic time: Новосибирск, ≤ 5 сек"
   type: http_time
   params:
-    url: "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk"
+    url: "https://tools.aimylogic.com/api/now?tz=Asia/Novosibirsk&format=dd/MM/yyyy"
+    json_path: "timestamp"
     threshold_seconds: 5
 
 - name: "Негатив: слишком строгий порог времени (0 сек)"

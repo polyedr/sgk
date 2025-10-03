@@ -1,21 +1,26 @@
 from __future__ import annotations
+
 import time
-import requests
 from datetime import datetime, timezone
-from typing import Tuple, Dict, Any
+from typing import Any, Dict, Tuple
+
+import requests
+
 from .base import BaseAdapter, register_adapter
+
 
 @register_adapter("http_time")
 class HttpTimeAdapter(BaseAdapter):
     """Сравнивает серверное время и локальное.
-
     Пытается прочитать unixtime или ISO-строку.
-
     """
+
     adapter_name = "http_time"
 
     def run(self, **params) -> Tuple[bool, dict]:
-        url = params.get("url", "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk")
+        url = params.get(
+            "url", "https://worldtimeapi.org/api/timezone/Asia/Novosibirsk"
+        )
         json_path = params.get("json_path", "unixtime")
         threshold_seconds = float(params.get("threshold_seconds", 5))
 
@@ -37,7 +42,12 @@ class HttpTimeAdapter(BaseAdapter):
             server_ts = server_dt.timestamp()
 
         if server_ts is None:
-            raise ValueError(f"Can't extract server time from response; keys: {list(data.keys())}")
+            raise ValueError(
+                f"Can't extract server time from response; keys: {list(data.keys())}"
+            )
+
+        if isinstance(server_ts, (int, float)) and server_ts > 1e12:
+            server_ts = server_ts / 1000.0
 
         # Учтём сетевую задержку (среднее между t0 и t1)
         mid_client_ts = (t0 + t1) / 2.0
